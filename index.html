@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon.gnp">
+  <link rel="shortcut icon" type="image/x-icon" href="icon.ico">
+  <meta name="application-name" content="Kingdom">
+  <meta name="apple-mobile-web-app-title" content="Kingdom">
+  <meta name="theme-color" content="#4CAF50">
+  <meta name="description" content="Kingdom Chat App - Simple realtime chat for the kingdom.">
+  <meta name="author" content="Kingdom">
+  <meta property="og:title" content="Kingdom Chat App">
+  <meta property="og:description" content="Chat with the kingdom in real time.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="icon.gnp">
+  <meta property="og:site_name" content="Kingdom">
+  
+  <title>Kingdom Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      user-select: none;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 10px;
+      text-align: center;
+    }
+    #chat-box {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #fff;
+      border-top: 1px solid #ccc;
+      border-bottom: 1px solid #ccc;
+      display: flex;
+      flex-direction: column;
+      background-image: url('bg.jpeg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 8px;
+      border-radius: 6px;
+      max-width: 70%;
+      word-wrap: break-word;
+    }
+    .me {
+      background: #dcf8c6;
+      align-self: flex-end;
+    }
+    .other {
+      background: #e6e6e6;
+      align-self: flex-start;
+    }
+    .meta {
+      font-size: 0.8em;
+      color: #555;
+    }
+    #input-area {
+      display: flex;
+      padding: 10px;
+      background: #eee;
+    }
+    #message-input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+    }
+    #send-btn {
+      padding: 8px 12px;
+      margin-left: 8px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h2>Kingdom Chat</h2>
+  </header>
+
+  <div id="chat-box"></div>
+
+  <div id="input-area">
+    <input type="text" id="message-input" placeholder="Type a message...">
+    <button id="send-btn">Send</button>
+  </div>
+
+  <script type="module">
+    const chatBox = document.getElementById("chat-box");
+    const messageInput = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-btn");
+
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+    import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-database.js";
+
+    const database = {
+      databaseURL: "https://chat-c6846-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(database);
+    const db = getDatabase(app);
+
+    let username;
+    do{
+      username = prompt("Enter your username:");
+    }while(username != 'queen' && username != 'king')
+
+    //List all messages from database
+    const messagesRef = ref(db, 'messages');
+    onChildAdded(messagesRef, (data) => {
+      const msg = data.val();
+      addMessage(msg.user, msg.text);
+    });
+
+    function sendMessage(user, text) {
+      push(messagesRef, { user, text });
+    }
+
+    function addMessage(user, text) {
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message");
+      msgDiv.classList.add(user === username ? "me" : "other");
+
+      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      msgDiv.innerHTML = `<div><strong>${user}</strong>: ${text}</div>
+                          <div class="meta">${time}</div>`;
+      chatBox.appendChild(msgDiv);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    sendBtn.addEventListener("click", () => {
+      const text = messageInput.value.trim();
+      if (text !== "") {
+        // addMessage(username, text);
+        sendMessage(username, text);
+        messageInput.value = "";
+      }
+    });
+
+    messageInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        sendBtn.click();
+      }
+    });
+  </script>
+
+</body>
+</html>
