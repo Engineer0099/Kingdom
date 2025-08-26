@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pro Chat App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      height: 100vh;
+      background: #f2f2f2;
+      transition: background 0.3s, color 0.3s;
+    }
+    body.dark {
+      background: #121212;
+      color: white;
+    }
+    /* Sidebar */
+    #sidebar {
+      width: 220px;
+      background: #4CAF50;
+      color: white;
+      display: flex;
+      flex-direction: column;
+    }
+    #sidebar h2 {
+      text-align: center;
+      padding: 10px;
+      margin: 0;
+      background: #388e3c;
+    }
+    #chat-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    .chat-item img {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ddd;
+    }
+    .chat-item:hover {
+      background: #2e7d32;
+    }
+    #settings {
+      padding: 10px;
+      border-top: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+      text-align: center;
+    }
+    /* Main */
+    #main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #4CAF50;
+      color: white;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    header img {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: #ddd;
+      object-fit: cover;
+    }
+    #chat-box {
+      flex: 1;
+      padding: 10px;
+      overflow-y: auto;
+      background: #fff;
+      border-top: 1px solid #ccc;
+      border-bottom: 1px solid #ccc;
+    }
+    body.dark #chat-box {
+      background: #1e1e1e;
+      color: white;
+    }
+    .message {
+      margin: 8px 0;
+      padding: 8px;
+      border-radius: 6px;
+      max-width: 70%;
+      word-wrap: break-word;
+      position: relative;
+    }
+    .me {
+      background: #dcf8c6;
+      align-self: flex-end;
+    }
+    .other {
+      background: #e6e6e6;
+      align-self: flex-start;
+    }
+    body.dark .me { background: #388e3c; }
+    body.dark .other { background: #333; }
+    .meta {
+      font-size: 0.8em;
+      color: #555;
+    }
+    /* Input */
+    #input-area {
+      display: flex;
+      padding: 10px;
+      background: #eee;
+      align-items: flex-end;
+    }
+    #message-input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      outline: none;
+    }
+    #send-btn {
+      padding: 8px 12px;
+      margin-left: 8px;
+      border: none;
+      background: #4CAF50;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #emoji-picker {
+      margin-left: 8px;
+      cursor: pointer;
+    }
+    #emoji-box {
+      position: absolute;
+      bottom: 60px;
+      left: 230px;
+      background: white;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      display: none;
+      padding: 6px;
+      max-width: 200px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    #emoji-box span {
+      cursor: pointer;
+      font-size: 20px;
+      padding: 4px;
+    }
+    /* Settings modal */
+    #settings-modal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+    }
+    #settings-box {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 320px;
+    }
+    body.dark #settings-box { background: #222; color: white; }
+    #settings-box label {
+      display: block;
+      margin-top: 10px;
+    }
+    #settings-box button {
+      margin-top: 15px;
+      padding: 8px 12px;
+      background: #4CAF50;
+      border: none;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #profile-preview {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: #ddd;
+      display: block;
+      margin-top: 10px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sidebar">
+    <h2>Chats</h2>
+    <div id="chat-list"></div>
+    <div id="settings">⚙ Settings</div>
+  </div>
+
+  <div id="main">
+    <header>
+      <img id="chat-avatar" src="" alt="avatar">
+      <h2 id="chat-title">Select a chat</h2>
+    </header>
+
+    <div id="chat-box"></div>
+
+    <div id="input-area">
+      <input type="text" id="message-input" placeholder="Type a message..." disabled>
+      <span id="emoji-picker">😊</span>
+      <button id="send-btn" disabled>Send</button>
+    </div>
+    <div id="emoji-box"></div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal">
+    <div id="settings-box">
+      <h3>Settings</h3>
+      <label>
+        Username: 
+        <input type="text" id="username-input">
+      </label>
+      <label>
+        Profile Picture:
+        <input type="file" id="profile-upload" accept="image/*">
+        <img id="profile-preview" src="">
+      </label>
+      <label>
+        <input type="checkbox" id="dark-mode"> Dark Mode
+      </label>
+      <button id="clear-chats">Clear All Chats</button>
+      <button id="save-settings">Save</button>
+    </div>
+  </div>
+
+  <script>
+    const chatList = document.getElementById("chat-list");
+    const chatBox = document.getElementById("chat-box");
+    const messageInput = document.getElementById("message-input");
+    const sendBtn = document.getElementById("send-btn");
+    const chatTitle = document.getElementById("chat-title");
+    const chatAvatar = document.getElementById("chat-avatar");
+
+    const settingsBtn = document.getElementById("settings");
+    const settingsModal = document.getElementById("settings-modal");
+    const usernameInput = document.getElementById("username-input");
+    const profileUpload = document.getElementById("profile-upload");
+    const profilePreview = document.getElementById("profile-preview");
+    const darkModeToggle = document.getElementById("dark-mode");
+    const saveSettings = document.getElementById("save-settings");
+    const clearChatsBtn = document.getElementById("clear-chats");
+
+    const emojiPicker = document.getElementById("emoji-picker");
+    const emojiBox = document.getElementById("emoji-box");
+
+    // Emoji set
+    const emojis = ["😀","😁","😂","🤣","😊","😍","😎","😭","😡","👍","👎","🙏","🔥","💯","🎉"];
+    emojis.forEach(e => {
+      const span = document.createElement("span");
+      span.textContent = e;
+      span.addEventListener("click", () => {
+        messageInput.value += e;
+        emojiBox.style.display = "none";
+      });
+      emojiBox.appendChild(span);
+    });
+
+    // Conversations stored in memory
+    let chats = {
+      "Alice": {messages: [], avatar: "",},
+      "Bob": {messages: [], avatar: "",},
+      "Charlie": {messages: [], avatar: "",}
+    };
+    let currentChat = null;
+    let username = localStorage.getItem("username") || "Guest";
+    let userAvatar = localStorage.getItem("avatar") || "";
+
+    // Load chats into sidebar
+    function loadChatList() {
+      chatList.innerHTML = "";
+      for (let user in chats) {
+        const div = document.createElement("div");
+        div.classList.add("chat-item");
+        const img = document.createElement("img");
+        img.src = chats[user].avatar || "https://via.placeholder.com/30";
+        div.appendChild(img);
+        const span = document.createElement("span");
+        span.textContent = user;
+        div.appendChild(span);
+        div.addEventListener("click", () => openChat(user));
+        chatList.appendChild(div);
+      }
+    }
+
+    // Open a conversation
+    function openChat(user) {
+      currentChat = user;
+      chatTitle.textContent = "Chat with " + user;
+      chatAvatar.src = chats[user].avatar || "https://via.placeholder.com/40";
+      messageInput.disabled = false;
+      sendBtn.disabled = false;
+      displayMessages();
+    }
+
+    // Display messages
+    function displayMessages() {
+      chatBox.innerHTML = "";
+      chats[currentChat].messages.forEach(msg => {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("message");
+        msgDiv.classList.add(msg.user === username ? "me" : "other");
+        msgDiv.innerHTML = `<div><strong>${msg.user}</strong>: ${msg.text}</div>
+                            <div class="meta">${msg.time}</div>`;
+        msgDiv.addEventListener("dblclick", () => {
+          if (confirm("Delete this message?")) {
+            chats[currentChat].messages = chats[currentChat].messages.filter(m => m !== msg);
+            displayMessages();
+          }
+        });
+        chatBox.appendChild(msgDiv);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // Send message
+    sendBtn.addEventListener("click", () => {
+      const text = messageInput.value.trim();
+      if (text && currentChat) {
+        const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        chats[currentChat].messages.push({user: username, text, time});
+        messageInput.value = "";
+        displayMessages();
+      }
+    });
+    messageInput.addEventListener("keypress", e => {
+      if (e.key === "Enter") sendBtn.click();
+    });
+
+    // Emoji toggle
+    emojiPicker.addEventListener("click", () => {
+      emojiBox.style.display = emojiBox.style.display === "flex" ? "none" : "flex";
+    });
+
+    // Settings
+    settingsBtn.addEventListener("click", () => {
+      usernameInput.value = username;
+      profilePreview.src = userAvatar || "https://via.placeholder.com/60";
+      darkModeToggle.checked = document.body.classList.contains("dark");
+      settingsModal.style.display = "flex";
+    });
+
+    profileUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          profilePreview.src = reader.result;
+          userAvatar = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    saveSettings.addEventListener("click", () => {
+      username = usernameInput.value || "Guest";
+      localStorage.setItem("username", username);
+      if (userAvatar) localStorage.setItem("avatar", userAvatar);
+
+      if (darkModeToggle.checked) {
+        document.body.classList.add("dark");
+      } else {
+        document.body.classList.remove("dark");
+      }
+      settingsModal.style.display = "none";
+    });
+
+    clearChatsBtn.addEventListener("click", () => {
+      if (confirm("Clear all chats?")) {
+        for (let u in chats) chats[u].messages = [];
+        displayMessages();
+      }
+    });
+
+    settingsModal.addEventListener("click", (e) => {
+      if (e.target === settingsModal) settingsModal.style.display = "none";
+    });
+
+    // Init
+    loadChatList();
+  </script>
+
+</body>
+</html>
