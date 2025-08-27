@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" sizes="32x32" href="icon.gnp">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://kingdom-seven-sable.vercel.app/icon.gnp">
   <link rel="shortcut icon" type="image/x-icon" href="icon.ico">
   <meta name="application-name" content="Kingdom">
   <meta name="apple-mobile-web-app-title" content="Kingdom">
@@ -13,7 +13,7 @@
   <meta property="og:title" content="Kingdom Chat App">
   <meta property="og:description" content="Chat with the kingdom in real time.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="icon.gnp">
+  <meta property="og:image" content="https://kingdom-seven-sable.vercel.app/icon.gnp">
   <meta property="og:site_name" content="Kingdom">
   
   <title>Kingdom Chat App</title>
@@ -128,19 +128,19 @@
     const messagesRef = ref(db, 'messages');
     onChildAdded(messagesRef, (data) => {
       const msg = data.val();
-      addMessage(msg.user, msg.text);
+      addMessage(msg.user, msg.time, msg.text);
     });
 
-    function sendMessage(user, text) {
-      push(messagesRef, { user, text });
+    function sendMessage(user, time, text) {
+      push(messagesRef, { user, time, text });
     }
 
-    function addMessage(user, text) {
+    function addMessage(user, time, text) {
       const msgDiv = document.createElement("div");
       msgDiv.classList.add("message");
       msgDiv.classList.add(user === username ? "me" : "other");
 
-      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      
       msgDiv.innerHTML = `<div><strong>${user}</strong>: ${text}</div>
                           <div class="meta">${time}</div>`;
       chatBox.appendChild(msgDiv);
@@ -149,9 +149,10 @@
 
     sendBtn.addEventListener("click", () => {
       const text = messageInput.value.trim();
+      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       if (text !== "") {
         // addMessage(username, text);
-        sendMessage(username, text);
+        sendMessage(username, time, text);
         messageInput.value = "";
       }
     });
