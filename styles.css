@@ -1,0 +1,107 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    user-select: none;
+}
+header {
+    background: #4CAF50;
+    color: white;
+    padding: 3px;
+    text-align: center;
+    display: flex;
+    gap: 10px;
+}
+h3{
+    color: #5b4caf;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+#other-profile{
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    margin: 0;
+}
+#chat-box {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background: #fff;
+    border-top: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+    display: flex;
+    flex-direction: column;
+    background-image: url('bg2.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+#chat-box::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Opera */
+}
+.message {
+    margin: 8px 0;
+    padding: 8px;
+    border-radius: 6px;
+    max-width: 70%;
+    word-wrap: break-word;
+}
+.me {
+    background-color: hsla(94, 78%, 87%, 0.7);
+    border: solid #4CAF50 1px;
+    align-self: flex-end;
+}
+.other {
+    background: hsla(0, 0%, 90%, 0.7);
+    border: solid hsla(0, 0%, 90%, 1) 1px;
+    align-self: flex-start;
+}
+.meta {
+    font-size: 0.8em;
+    color: #555;
+    font-style: italic;
+}
+#intext-profile{
+    display: flex;
+    align-items: center;
+    background-color: hsla(249, 39%, 49%, 0.3);
+    padding: 5px;
+    border-radius: 10px;
+}
+#intext-profile-img{
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+}
+#intext-profile-name{
+    font-style: italic;
+    margin-left: 10px;
+}
+#input-area {
+    display: flex;
+    padding: 10px;
+    background: #eee;
+}
+#message-input {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    outline: none;
+}
+#send-btn {
+    padding: 8px 12px;
+    margin-left: 8px;
+    border: none;
+    background: #5b4caf;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}

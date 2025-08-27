@@ -16,84 +16,15 @@
   <meta property="og:image" content="https://kingdom-seven-sable.vercel.app/icon.gnp">
   <meta property="og:site_name" content="Kingdom">
   
+  
   <title>Kingdom Chat App</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f2f2f2;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      user-select: none;
-    }
-    header {
-      background: #4CAF50;
-      color: white;
-      padding: 10px;
-      text-align: center;
-    }
-    #chat-box {
-      flex: 1;
-      padding: 10px;
-      overflow-y: auto;
-      background: #fff;
-      border-top: 1px solid #ccc;
-      border-bottom: 1px solid #ccc;
-      display: flex;
-      flex-direction: column;
-      background-image: url('bg.jpeg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-    .message {
-      margin: 8px 0;
-      padding: 8px;
-      border-radius: 6px;
-      max-width: 70%;
-      word-wrap: break-word;
-    }
-    .me {
-      background: #dcf8c6;
-      align-self: flex-end;
-    }
-    .other {
-      background: #e6e6e6;
-      align-self: flex-start;
-    }
-    .meta {
-      font-size: 0.8em;
-      color: #555;
-    }
-    #input-area {
-      display: flex;
-      padding: 10px;
-      background: #eee;
-    }
-    #message-input {
-      flex: 1;
-      padding: 8px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      outline: none;
-    }
-    #send-btn {
-      padding: 8px 12px;
-      margin-left: 8px;
-      border: none;
-      background: #4CAF50;
-      color: white;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
   <header>
-    <h2>Kingdom Chat</h2>
+    <img src="bg.jpeg" id="other-profile" alt="">
+    <h3>KINGDOM</h3>
   </header>
 
   <div id="chat-box"></div>
@@ -121,11 +52,11 @@
 
     let username;
     do{
-      username = prompt("Enter your username:");
+      username = prompt("Enter your username:").trim().toLowerCase();
     }while(username != 'queen' && username != 'king')
 
     //List all messages from database
-    const messagesRef = ref(db, 'messages');
+    const messagesRef = ref(db, 'message');
     onChildAdded(messagesRef, (data) => {
       const msg = data.val();
       addMessage(msg.user, msg.time, msg.text);
@@ -141,7 +72,13 @@
       msgDiv.classList.add(user === username ? "me" : "other");
 
       
-      msgDiv.innerHTML = `<div><strong>${user}</strong>: ${text}</div>
+      msgDiv.innerHTML = `<div>
+                            <div id='intext-profile'>
+                              <img src=${user === 'king' ? 'bg2.jpg' : 'icon.png'} id='intext-profile-img'>
+                              <span id='intext-profile-name'>${user.toLowerCase()}</span>
+                            </div>
+                            ${text}
+                          </div>
                           <div class="meta">${time}</div>`;
       chatBox.appendChild(msgDiv);
       chatBox.scrollTop = chatBox.scrollHeight;
@@ -149,10 +86,10 @@
 
     sendBtn.addEventListener("click", () => {
       const text = messageInput.value.trim();
-      const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+      const Time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
       if (text !== "") {
         // addMessage(username, text);
-        sendMessage(username, time, text);
+        sendMessage(username, Time, text);
         messageInput.value = "";
       }
     });
